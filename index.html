@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For Devuu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ar:.72;
+  --w:min(92vw, calc((100dvh - 92px) * var(--ar)), 470px);
+  --h:calc(var(--w) / var(--ar));
+  --lh:calc(var(--w) * .068);
+  --fs:calc(var(--w) * .052);
+  --ink:#1b3fa6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(circle at 50% 30%,#f3ebdc,#e4d8c3 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Quicksand',system-ui,sans-serif;color:#5b4a36;overflow:hidden;
+}
+.frame{
+  position:relative;width:var(--w);height:var(--h);flex:none;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .38 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(135deg,#dccdb5,#cbb99c);
+  box-shadow:0 14px 34px rgba(80,55,25,.28),0 2px 5px rgba(80,55,25,.2);
+  border-radius:2px;
+}
+.sheet{
+  position:absolute;left:8%;right:8%;top:5%;bottom:5.5%;
+  background:linear-gradient(180deg,#fff,#fdfcfa);
+  box-shadow:0 1px 3px rgba(60,40,20,.25),0 0 0 1px rgba(0,0,0,.03);
+}
+.flap{
+  position:absolute;left:72%;top:8.6%;width:20%;height:6.2%;
+  background:linear-gradient(135deg,#f1f4f8,#d4dce6);
+  clip-path:polygon(0 0,100% 0,100% 62%,78% 100%,0 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.18);
+}
+.flap::after{content:"";position:absolute;right:0;bottom:0;width:22%;height:38%;
+  background:linear-gradient(135deg,#bfc9d6,#e9edf2);clip-path:polygon(100% 0,0 100%,100% 100%)}
+svg.leaves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  filter:drop-shadow(1px 2px 1.6px rgba(40,30,10,.3));z-index:1}
+.stem{fill:none;stroke:#7b4b3b;stroke-width:3.6;stroke-linecap:round}
+
+.text{
+  position:absolute;z-index:2;
+  left:calc(var(--w) * .14);top:calc(var(--h) * .155);
+  width:calc(var(--w) * .71);height:calc(var(--lh) * 15);
+  overflow:hidden;
+  font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-weight:500;
+  font-size:var(--fs);line-height:var(--lh);color:var(--ink);
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),rgba(90,110,170,.14) calc(var(--lh) - 1px),rgba(90,110,170,.14) var(--lh));
+  transition:opacity .55s ease,transform .55s ease;
+}
+.text.out{opacity:0;transform:translateX(-5%) rotate(-1.2deg)}
+.text.pre{opacity:0;transform:translateX(5%)}
+.ln{display:block;text-shadow:0 0 .6px rgba(27,63,166,.55)}
+.ln.blank{height:var(--lh)}
+.w{display:inline-block;line-height:var(--lh);vertical-align:top;white-space:pre;transform:skewX(-8deg);transform-origin:50% 100%}
+
+.pen{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s}
+.pen.on{opacity:1}
+.pen svg{position:absolute;left:0;top:calc(var(--w) * -.027);width:calc(var(--w) * .36);height:calc(var(--w) * .054);
+  transform-origin:0 50%;transform:rotate(-48deg);filter:drop-shadow(3px 5px 3px rgba(0,0,0,.28));overflow:visible}
+
+.bar{height:92px;width:var(--w);display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px}
+.bar button{
+  font:inherit;font-weight:600;border:0;cursor:pointer;color:#fff;background:#8a6b45;
+  padding:9px 16px;border-radius:999px;box-shadow:0 2px 6px rgba(80,55,25,.3);
+}
+.bar button.ghost{background:#fff;color:#7a5c38}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar .count{min-width:52px;text-align:center;letter-spacing:.04em}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){.text{transition:none}}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="sheet"></div>
+  <div class="flap"></div>
+  <svg class="leaves" id="leaves" viewBox="0 0 720 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa563"/><stop offset="1" stop-color="#4f7c46"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c9a58"/><stop offset="1" stop-color="#3f6a3d"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8db070"/><stop offset="1" stop-color="#5b8750"/></linearGradient>
+    </defs>
+  </svg>
+  <div class="text" id="text"></div>
+  <div class="pen" id="pen">
+    <svg viewBox="0 0 200 30" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbe58a"/><stop offset=".45" stop-color="#e2b932"/><stop offset="1" stop-color="#a97d14"/>
+        </linearGradient>
+        <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a1a"/><stop offset="1" stop-color="#2a1b08"/></linearGradient>
+      </defs>
+      <polygon points="0,15 24,9.5 24,20.5" fill="#2b2b2b"/>
+      <polygon points="22,9 44,8 44,22 22,21" fill="url(#grip)"/>
+      <rect x="44" y="6.5" width="130" height="17" rx="6" fill="url(#gold)"/>
+      <rect x="52" y="9.5" width="112" height="2.4" rx="1.2" fill="#fff" opacity=".45"/>
+      <rect x="170" y="6" width="30" height="18" rx="7" fill="#3a2a10"/>
+    </svg>
+  </div>
+</div>
+
+<div class="bar">
+  <button id="speedBtn" class="ghost">⏩ Faster</button>
+  <button id="prevBtn" class="ghost hide">‹</button>
+  <span class="count hide" id="count"></span>
+  <button id="nextBtn" class="ghost hide">›</button>
+  <button id="replayBtn" class="hide">↻ Replay</button>
+</div>
+
+<script>
+const MSG = `Hii ,Devuu  
+
+Pgl nahi hu , but  tu yar su che mar mathe 
+Ae tne haju bi na khbr padi ?
+
+Mane khbr che k tu reply nahi aape
+Khabr hati mane ,  
+And aaje hu aavyo to but tu ae jawab na aapyo
+Have tane sidhu j kahi dav chu yar .
+Jo devuu me ae chokri ne na padi didhi 
+Thursday ae me off lidho 
+Eni jode vat kari ...
+And ae reason puchyu ene k kem 
+Nahi karvu ...
+Me ene kahi didhu k look , me aaje bi 
+Devarshi mathe j feel karu chu ...
+I know ae nahi vaat karti mar jode.
+Ene even frk bi nahi padto k hu rav k na rav.
+To jo hu tne ha bi padi daish to , tar jode and 
+Mar jode khotu j thase .
+Devarshi ma dil , dimag , mann ma thi nahi jay.
+And eni jagya hu koi aapi saku nahi.
+And ene kidhu k ae vaat kar lese ghare.
+And aaje tne aatla divas pachi joi
+Sache ma , vaat karvi hati mare tar jode.
+Per hu aavta achka to to . K tar jode aavu k na aavu.
+Te j kidhu tu k mane koi better madse .
+Per na tu khoti hati .
+Me tar jode bov ocho time spend karyo che ik.
+Kai j khotu nahi kehto , but khbr nahi 
+Hu aavo kem chu.
+Hu tne badhu f2f kahi saku chu but 
+Have evu feel thai che k tu moh banavish.
+etle nahi kehto tne .
+I know tne koi j frk nahi padto .
+Hu tar jode aavu , na aavu .
+Tu nahi per hu change thai gayo chu .
+Mar man bov j gbhray che ...
+Tar jode mare shar karvu hoy che .
+Tari vaato sambhdvi hoy che .
+Tar jode time spend karvo hoy che .
+Mare nahi banvu yar jayraj jevu .
+I know hu etle caring nahi .
+Tar khyal nahi rakhi sakyo .
+Selfish hato .
+Are pgl mare to tar jode msti karvi hoy che .
+Maja aave che tar jode .
+Tari company pasand che yar .
+Tu hoy che to hu khush hov chu . Tar jode.
+Tar support hoy che to hu kai bi kari saku chu yar...
+Mare to bas taro time jovto hoy che .
+Have nahi frk padto yar kon su keh che .
+Mane nahi khbr k tu single che k nai .
+Per mare tar jode vaat karvi hoy che .
+Tar mummy ne mar mummy ni jem treat karvu hoy che .
+Tar family ne mar family banavi hati yar ..
+Tane hamesa happy rakhvi hati mare .
+Mare nahi yar future nahi vicharvu .
+Atyare tar jode khush hov chu yar.
+Khbr tu ae k kidhu tu . K tne che 
+Attitude , same yar .ha te gussa ma 
+Complain kari. I understand yar 
+Ketli hate karti hoish .
+Tar friends ne madvu hoy che .
+Life tar jode khadvi hoy che yar mare.
+Nahi frk padto k tu kevi che kevi nai
+Mari jode te kyarey nahi karyu te khbra.
+Mara thi to nahi rehvatu tar jode 
+vaat karya Vagar ,
+tne bolaya vagar , 
+tne love karya vagr ,
+Tne joya vagar .
+
+Tu atyare nahi ne to sache ma mummy ni 
+And tari kasam , mar life ma kai adhuru hoy
+Evu lage che mane .
+Please yar , abhi man bhi ja na . 
+Pakka tere baad koi dusri ladki nahi .
+Koi two timing nahi .
+
+
+Bov thai gayu yar breakup , chal na yar pehle k tarah kar dete hai .
+Ho sakta hai pehle k tarah , bas thoda efforts 
+I know tu jayraj ne nahi bhule .
+But yar maro su vaak , bija loko ae tar jode evu karyu to .
+
+Teri yaad bov j aave che , etle ten msg karelo me ,  te reply na aapyo .
+Mane khotu lagyu bov j .
+So please yar have na jati kyay mane chhodi ne .
+Bov lambu breakup chaltu yar te .. abhi breakup ko end kar ,
+ let's end this breakup yar .
+Tar jode merriage karva mathe bi 
+Mane vicharvu nahi pade kyarey 
+Hu etlo sure chu tara mathe.
+Tne cheat to hu kyarey nahi karu.
+ and mane ek chance aap , mummy ni kasam tane 
+Disappoint nahi thai  k te khota chokara ne pasand karyo . 
+ 
+Oyy , devudii mani ja ne , aam bi tari bov yaad aave che pgl..`;
+
+/* ---------- lines ---------- */
+const lines = [];
+MSG.split('\n').forEach(l=>{
+  l = l.trim();
+  if(l===''){ if(lines.length && lines[lines.length-1]!=='') lines.push(''); }
+  else lines.push(l);
+});
+while(lines.length && lines[lines.length-1]==='') lines.pop();
+
+/* ---------- eucalyptus sprigs ---------- */
+const NS='http://www.w3.org/2000/svg';
+function rng(seed){ return ()=> (seed = seed*16807 % 2147483647)/2147483647; }
+function leaf(g,x,y,ang,len,fill){
+  const w=len*.3, e=document.createElementNS(NS,'g');
+  e.setAttribute('transform',`translate(${x} ${y}) rotate(${ang})`);
+  const p=document.createElementNS(NS,'path');
+  p.setAttribute('d',`M0 0 C ${len*.12} ${-w*1.1} ${len*.78} ${-w*1.15} ${len} 0 C ${len*.78} ${w*1.15} ${len*.12} ${w*1.1} 0 0Z`);
+  p.setAttribute('fill',fill);
+  const m=document.createElementNS(NS,'path');
+  m.setAttribute('d',`M2 0 L ${len*.88} 0`);
+  m.setAttribute('stroke','rgba(255,255,255,.28)');m.setAttribute('stroke-width','1.4');m.setAttribute('fill','none');
+  e.appendChild(p);e.appendChild(m);g.appendChild(e);
+}
+function sprig(svg,d,n,minL,maxL,seed){
+  const r=rng(seed), g=document.createElementNS(NS,'g'); svg.appendChild(g);
+  const st=document.createElementNS(NS,'path'); st.setAttribute('d',d); st.setAttribute('class','stem'); g.appendChild(st);
+  const L=st.getTotalLength(), fills=['url(#g1)','url(#g2)','url(#g3)'];
+  const at=s=>{const a=st.getPointAtLength(s), b=st.getPointAtLength(Math.min(L,s+1));return {x:a.x,y:a.y,a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};};
+  for(let i=0;i<n;i++){
+    const t=(i+.6)/(n+.2), q=at(t*L), side=i%2?1:-1;
+    const len=minL+(maxL-minL)*Math.sin(Math.PI*Math.min(1,t*.9+.1));
+    leaf(g,q.x,q.y,q.a+side*(48+r()*26),len*(.85+r()*.3),fills[Math.floor(r()*3)]);
+  }
+  const e=at(L); // end bud
+  leaf(g,e.x,e.y,e.a-22,minL*.75,fills[0]); leaf(g,e.x,e.y,e.a+24,minL*.7,fills[2]);
+}
+(function(){
+  const svg=document.getElementById('leaves');
+  sprig(svg,'M 500 46 C 590 66 670 120 722 270',7,40,62,11);          // top-right
+  sprig(svg,'M 300 992 C 190 960 70 890 22 740',7,40,62,7);           // bottom-left
+})();
+
+/* ---------- DOM refs ---------- */
+const frame=document.getElementById('frame'), text=document.getElementById('text'), pen=document.getElementById('pen');
+const speedBtn=document.getElementById('speedBtn'), prevBtn=document.getElementById('prevBtn'),
+      nextBtn=document.getElementById('nextBtn'), replayBtn=document.getElementById('replayBtn'),
+      countEl=document.getElementById('count');
+
+let pages=[], pageIdx=0, state='idle', speed=1, baseSpeed=1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function buildLine(s,reveal){
+  const d=document.createElement('div'); d.className='ln';
+  if(s===''){ d.classList.add('blank'); return d; }
+  s.split(/\s+/).forEach((word,i,arr)=>{
+    const sp=document.createElement('span'); sp.className='w'; sp.textContent=word;
+    if(reveal) sp.style.clipPath='inset(-40% 100% -40% -12%)';
+    d.appendChild(sp);
+    if(i<arr.length-1) d.appendChild(document.createTextNode(' '));
+  });
+  return d;
+}
+
+function paginate(){
+  text.style.visibility='hidden'; text.innerHTML='';
+  pages=[]; let cur=[];
+  const flush=()=>{ while(cur.length && cur[cur.length-1]==='') cur.pop(); if(cur.length) pages.push(cur); cur=[]; text.innerHTML=''; };
+  for(const s of lines){
+    if(s==='' && cur.length===0) continue;
+    const d=buildLine(s,false); text.appendChild(d);
+    if(text.scrollHeight>text.clientHeight+1){
+      text.removeChild(d); flush();
+      if(s==='') continue;
+      text.appendChild(buildLine(s,false));
+    }
+    cur.push(s);
+  }
+  flush();
+  text.style.visibility='';
+}
+
+function renderPage(i,reveal){
+  pageIdx=i; text.innerHTML='';
+  pages[i].forEach(s=>text.appendChild(buildLine(s,reveal)));
+  countEl.textContent=(i+1)+' / '+pages.length;
+}
+
+/* ---------- animation helpers ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/speed));
+function tween(ms,fn){
+  return new Promise(res=>{
+    let acc=0,last=performance.now();
+    (function step(now){
+      acc+=(now-last)*speed; last=now;
+      const p=Math.min(1,acc/ms); fn(p);
+      p<1?requestAnimationFrame(step):res();
+    })(last);
+  });
+}
+function tipAt(el,fx){
+  const r=el.getBoundingClientRect(), f=frame.getBoundingClientRect();
+  return {x:r.left-f.left+r.width*fx, y:r.bottom-f.top-r.height*.2};
+}
+let penPos={x:0,y:0};
+function penTo(x,y){ penPos={x,y}; pen.style.transform=`translate(${x}px,${y}px)`; }
+
+async function writeWord(sp){
+  const txt=sp.textContent, from={...penPos}, to=tipAt(sp,0);
+  await tween(120,p=>penTo(from.x+(to.x-from.x)*p, from.y+(to.y-from.y)*p));
+  await tween(Math.max(150,txt.length*44),p=>{
+    sp.style.clipPath=`inset(-40% ${(1-p)*100}% -40% -12%)`;
+    const t=tipAt(sp,p); penTo(t.x, t.y+Math.sin(p*14)*1.4);
+  });
+  sp.style.clipPath='none';
+  await sleep(50+(/[.?,]+$/.test(txt)?130:0));
+}
+
+async function writePage(){
+  const lns=[...text.querySelectorAll('.ln')];
+  for(const ln of lns){
+    for(const sp of ln.querySelectorAll('.w')) await writeWord(sp);
+    await sleep(ln.classList.contains('blank')?120:260);
+  }
+}
+
+async function play(){
+  state='playing';
+  [prevBtn,nextBtn,countEl,replayBtn].forEach(e=>e.classList.add('hide'));
+  speedBtn.classList.remove('hide');
+  for(let i=0;i<pages.length;i++){
+    text.className='text pre'; renderPage(i,true);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    text.className='text';
+    const first=text.querySelector('.w'); const s=tipAt(first,0); penTo(s.x,s.y); pen.classList.add('on');
+    await sleep(500);
+    await writePage();
+    pen.classList.remove('on');
+    if(i<pages.length-1){ await sleep(900); text.classList.add('out'); await sleep(650); }
+  }
+  finish();
+}
+
+function finish(){
+  state='done'; speed=baseSpeed=1; speedBtn.textContent='⏩ Faster';
+  speedBtn.classList.add('hide');
+  [prevBtn,nextBtn,countEl,replayBtn].forEach(e=>e.classList.remove('hide'));
+  updateNav();
+}
+function updateNav(){ prevBtn.disabled=pageIdx===0; nextBtn.disabled=pageIdx===pages.length-1; countEl.textContent=(pageIdx+1)+' / '+pages.length; }
+
+async function go(i){
+  if(i<0||i>=pages.length) return;
+  text.classList.add('out'); await new Promise(r=>setTimeout(r,300));
+  renderPage(i,false); text.className='text pre';
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  text.className='text'; updateNav();
+}
+
+speedBtn.onclick=()=>{ baseSpeed = baseSpeed===1?3:1; speed=baseSpeed; speedBtn.textContent = baseSpeed===1?'⏩ Faster':'⏪ Slower'; };
+prevBtn.onclick=()=>state==='done'&&go(pageIdx-1);
+nextBtn.onclick=()=>state==='done'&&go(pageIdx+1);
+replayBtn.onclick=()=>{ if(state==='done'){ speed=baseSpeed=1; play(); } };
+
+let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{
+  if(state==='done'){ const frac=pageIdx/Math.max(1,pages.length-1); paginate(); renderPage(Math.min(pages.length-1,Math.round(frac*(pages.length-1))),false); updateNav(); }
+},250); });
+
+(async function init(){
+  try{ await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,2500))]); }catch(e){}
+  try{ await document.fonts.load('500 20px Caveat'); }catch(e){}
+  paginate();
+  if(reduce){ renderPage(0,false); finish(); return; }
+  await new Promise(r=>setTimeout(r,500));
+  play();
+})();
+</script>
+</body>
+</html>
